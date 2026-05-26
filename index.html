@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>პაემანი 💖</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#ffe0ec,#ffd6f5);height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card{background:#fff;padding:32px;border-radius:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.12);width:min(90vw,420px)}
+button{border:none;border-radius:14px;padding:14px 24px;font-size:20px;cursor:pointer;margin:8px}
+#yes,.opt{background:#ff4d88;color:#fff}
+#no{background:#eaeaea;position:fixed}
+h1{font-size:30px}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<button id="no">არა 🙈</button>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+emailjs.init('iknbUY9Y8P7dAjJOV');
+const app = document.getElementById('app');
+const noBtn = document.getElementById('no');
+const answers = {};
+const EMAIL_TO = 'lukalukat58@gmail.com';
+const steps = [
+  { q:'წამოხვალ ჩემთან ერთად პაემანზე? 💖' },
+  { q:'📍 სად წავიდეთ? ☕', options:['პარკი 🌳','კაფე ☕','რესტორანი 🍽️'] },
+  { q:'🕖 რომელ საათზე შევხვდეთ?', options:['3 საათზე','4 საათზე','5 საათზე'] },
+  { q:'🍽️ რას შევჭამთ? 😄', options:['ნაყინი 🍦','პიცა 🍕','ყავა ☕','ნამცხვარი 🍰'] },
+  { q:'🎉 პასუხი გაიგზავნა ❤️' }
+];
+let step = 0;
+
+function moveButton(){
+  const x=Math.random()*(window.innerWidth-noBtn.offsetWidth-20);
+  const y=Math.random()*(window.innerHeight-noBtn.offsetHeight-20);
+  noBtn.style.left=x+'px';
+  noBtn.style.top=y+'px';
+}
+
+function sendEmail(){
+  emailjs.send('service_twwouug','template_dc2b0ln',{
+    to_email:'lukalukat58@gmail.com',
+    place: answers['📍 სად წავიდეთ? ☕'] || '',
+    time: answers['🕖 რომელ საათზე შევხვდეთ?'] || '',
+    food: answers['🍽️ რას შევჭამთ? 😄'] || ''
+  });
+}
+
+function render(){
+  const current = steps[step];
+  if (!current) return;
+
+  if(step === 0){
+    app.innerHTML = `<h1>${current.q}</h1><button id="yes">კი ❤️</button>`;
+    noBtn.style.display = 'block';
+    moveButton();
+    document.getElementById('yes').onclick = () => { step++; render(); };
+  } else if (current.options) {
+    app.innerHTML = `<h1>${current.q}</h1>${current.options.map(o => `<button class="opt">${o}</button>`).join('')}`;
+    noBtn.style.display = 'none';
+    document.querySelectorAll('.opt').forEach(btn => {
+      btn.onclick = () => {
+        answers[current.q] = btn.textContent;
+        step++;
+        if(step === 4) sendEmail();
+        render();
+      };
+    });
+  } else {
+    app.innerHTML = `<h1>${current.q}</h1>`;
+    noBtn.style.display = 'none';
+  }
+}
+
+noBtn.addEventListener('mouseover', moveButton);
+noBtn.addEventListener('touchstart', (e)=>{e.preventDefault();moveButton();});
+render();
+</script>
+</body>
+</html>
